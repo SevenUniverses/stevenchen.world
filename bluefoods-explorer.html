@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlueFoods: Where does your seafood come from?</title>
+<link rel="icon" type="image/gif" href="favicon.gif?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Oswald:wght@400;500;600;700&family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Sans+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful two-ink riso print, like a vintage fish-market infographic
+   IDEA: a printed wall map of where America's seafood comes from
+   PICTURE: the full-screen flat world map with import and U.S. routes
+   COLOUR and TYPE: paper, brick red ink, sea-blue ink; Monoton, Oswald, Plex Condensed
+   LAYOUT: map fills the screen; menu, layer switches and details float over it */
+:root{color-scheme:light;--paper:#F3EFE6;--red:#C8372D;--blue:#1D63A8;--lblue:#3B8FD0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}
+body{font-family:Oswald,sans-serif;color:var(--red)}
+.stage{position:fixed;inset:0}
+.map{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,211vh);aspect-ratio:1000/474}
+.map img,.map svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;background:var(--paper);border:2px solid var(--red);outline:1.5px solid var(--lblue);outline-offset:3px;box-shadow:6px 6px 0 rgba(59,143,208,.35)}
+.brand{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:12px;z-index:3}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;width:48px;height:48px;display:grid;place-items:center;background:var(--red);color:var(--paper);border:2px solid var(--red)}
+.title{background:var(--paper);padding:4px 10px;border-bottom:3px double var(--red)}
+.logo{display:flex;align-items:center;gap:10px}
+.tuna{flex:none;width:clamp(40px,5vw,58px);height:auto}
+.title h1{margin:0;font:400 clamp(22px,3vw,34px)/1 Monoton,cursive}
+.title p{margin:2px 0 0;font:600 12px/1.2 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+nav{left:16px;top:84px;width:min(280px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:14px;z-index:2}
+nav[hidden]{display:none}
+.intro{margin:0;font:400 13.5px/1.4 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp h2{margin:0;font:700 17px/1.1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);border-bottom:3px double var(--blue);padding-bottom:4px}
+.sp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--red);background:var(--paper);color:var(--red);font:600 15px/1.1 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.sp small{font:500 11px/1 Oswald,sans-serif;opacity:.8;text-transform:none}
+.sp:hover{background:#f9e3df}
+.sp[aria-pressed=true]{background:var(--red);color:var(--paper)}
+.layers{position:absolute;right:16px;top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 32px);z-index:1}
+.tg{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:8px 12px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--red);background:var(--paper);color:var(--red);font:600 12px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.5}
+.tg[aria-pressed=true]{opacity:1}
+.find{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid var(--red);padding:0 0 0 10px;min-height:44px;font:600 12px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.find input{all:unset;box-sizing:border-box;width:min(190px,46vw);min-height:41px;padding:0 10px;border-left:1.5px solid var(--red);font:500 16px/1 Oswald,sans-serif;color:var(--red)}
+.find input::placeholder{color:#c98a84}
+.find:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.dest{margin:0;font:600 12px/1.3 Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--blue)}
+.home{margin:0;padding:6px 8px;background:var(--red);color:var(--paper);font:600 13px/1.3 Oswald,sans-serif;letter-spacing:.04em}
+.tg i{width:22px;border-top:2px dashed var(--red)}
+.tg i.chev{border:0;width:auto;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;font-style:normal;letter-spacing:1px}
+.sp:focus-visible,.tg:focus-visible,.ib:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.info{right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));max-height:min(58vh,560px);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;z-index:1}
+.info header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.info h2{margin:0;font:800 40px/.9 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.more{min-height:36px;padding:6px 10px;opacity:1;color:var(--blue);border-color:var(--blue)}
+.blurb{margin:0;font:400 14px/1.4 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
+.list{display:flex;flex-direction:column;gap:5px;border-top:1.5px solid var(--red);padding-top:8px}
+.list h3{margin:0 0 2px;align-self:flex-start;background:var(--blue);color:var(--paper);padding:4px 8px;font:600 13px/1.2 Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase}
+.row{display:flex;gap:8px;align-items:baseline;font:400 13.5px/1.35 'IBM Plex Sans Condensed',sans-serif;color:var(--blue);margin:0}
+.row b{font:600 13px/1.3 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--red)}
+.fact{margin:0;padding:8px 10px;border:1.5px dashed var(--red);font:400 13.5px/1.4 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
+.fact span{font:700 14px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.src{margin:0;font:400 11px/1.45 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
+#details[hidden]{display:none}
+svg text{font:600 13px Oswald,sans-serif;letter-spacing:.05em}
+.flow{animation:flow .8s linear infinite}
+@keyframes flow{from{stroke-dashoffset:10}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="map">
+    <img src="bluefoods-world-map.svg" alt="">
+    <svg id="routes" viewBox="0 0 1000 474" role="img" aria-label="World map of seafood routes">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C8372D"/></marker></defs>
+      <g id="layer"></g>
+    </svg>
+  </div>
+
+  <div class="brand">
+    <button class="ib" id="burger" type="button" aria-expanded="true" aria-controls="menu" aria-label="Close seafood menu"></button>
+    <div class="title"><div class="logo"><svg class="tuna" viewBox="0 0 66 40" width="58" height="35" aria-hidden="true">
+      <path d="M2,22 Q10,9 30,7.5 Q48,6.5 62,10 L62,34 Q46,37.5 30,35.5 Q12,33.5 2,22 Z" fill="#F3EFE6"/>
+      <path d="M2,22 Q10,9 30,7.5 Q48,6.5 62,10 L62,20 Q42,18.5 24,20.5 Q11,22 2,22 Z" fill="#3B8FD0"/>
+      <path d="M2,22 Q10,9 30,7.5 Q48,6.5 62,10 M62,34 Q46,37.5 30,35.5 Q12,33.5 2,22" fill="none" stroke="#C8372D" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M62,8.5 L62,35.5 M65,8.5 L65,35.5" stroke="#C8372D" stroke-width="1.4"/>
+      <path d="M2,22 L11,24" stroke="#C8372D" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M27,9 Q20,22 27,35" fill="none" stroke="#C8372D" stroke-width="1.6"/>
+      <path d="M33,22.5 L46,28.5 L34,27.5 Z" fill="#C8372D"/>
+      <circle cx="15.5" cy="17.5" r="3.6" fill="#F3EFE6" stroke="#C8372D" stroke-width="1.6"/>
+      <circle cx="15" cy="17.5" r="1.5" fill="#C8372D"/>
+    </svg><h1><span style="color:var(--blue)">Blue</span>Foods</h1></div><p>Where does the seafood on your plate come from?</p></div>
+  </div>
+
+  <nav class="ov" id="menu" aria-label="Seafood menu">
+    <p class="intro">Pick your state at the top, then a seafood, to see how it reaches your plate: imported from abroad, or caught and farmed in the U.S.</p>
+    <div id="groups"></div>
+  </nav>
+
+  <div class="layers" role="group" aria-label="Map options">
+    <label class="find"><span>Your state</span><input id="stateIn" type="search" list="stateList" autocomplete="off" spellcheck="false" placeholder="Search a state"></label>
+    <datalist id="stateList"></datalist>
+    <button class="tg" id="tImp" type="button" aria-pressed="true"><i></i>Imported from</button>
+    <button class="tg" id="tLoc" type="button" aria-pressed="true"><i class="chev">&gt;&gt;&gt;&gt;</i>U.S. caught / farmed</button>
+  </div>
+
+  <section class="ov info" aria-label="Details" aria-live="polite">
+    <header><h2 id="name"></h2><button class="tg more" id="moreBtn" type="button" aria-expanded="true" aria-controls="details">Less ▴</button></header>
+    <p class="dest" id="dest"></p>
+    <p class="blurb" id="blurb"></p>
+    <p class="home" id="home" hidden></p>
+    <div id="details">
+      <div class="list"><h3>Imported from</h3><div id="impList"></div></div>
+      <div class="list" style="margin-top:10px"><h3>Caught or farmed in the U.S.</h3><div id="locList"></div></div>
+      <p class="fact" style="margin-top:10px"><span>Did you know? </span><span id="fact" style="font:inherit;color:inherit"></span></p>
+      <p class="src" style="margin-top:10px">Sources: NOAA Fisheries, USDA, FAO GLOBEFISH, Mississippi State Univ. Extension, seafood trade press (2023–2025).</p>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const P = {nyc:[294.4,172],india:[723.1,255.1],ecuador:[278,297.8],indonesia:[813.1,311.7],vietnam:[796.4,261.5],thailand:[779.2,253.4],chile:[297.5,414],norway:[514.7,99.5],canada:[323.6,154],faroe:[480.8,92.7],uk:[491.7,117.3],japan:[888.1,188.4],china:[834.5,186.8],korea:[858.4,190],germany:[527.8,126.9],netherlands:[512.5,132.9],philippines:[836.1,250.8],iceland:[439.2,83.6],honduras:[259.7,249.7],colombia:[294.4,278.9],peru:[286.1,325.1],argentina:[319.4,415.6],newzealand:[983.4,412.3],france:[505.6,150.6],alaska:[55.5,113.3],washington:[159.7,148.8],oregon:[155.5,160.9],california:[166.6,190.3],hawaii:[63.9,233.9],amsamoa:[25.8,331.6],louisiana:[248.6,207.9],texas:[236.1,209.4],southatl:[276.4,199.6],chesapeake:[288.3,180.8],newbedford:[303,169],maine:[309.7,159.9],longisland:[298.6,171.3],newjersey:[293.9,175.9],delta:[248.3,195],alabama:[256.9,198.1],rhodeisland:[301.7,169.6],northcarolina:[286.1,190.3],florida:[273.6,212.4]};
+    const N = {india:'India',ecuador:'Ecuador',indonesia:'Indonesia',vietnam:'Vietnam',thailand:'Thailand',chile:'Chile',norway:'Norway',canada:'Canada',faroe:'Faroe Is.',uk:'U.K.',japan:'Japan',china:'China',korea:'S. Korea',germany:'Germany',netherlands:'Netherlands',philippines:'Philippines',iceland:'Iceland',honduras:'Honduras',colombia:'Colombia',peru:'Peru',argentina:'Argentina',newzealand:'New Zealand',france:'France',alaska:'Alaska',washington:'Washington',oregon:'Oregon',california:'California',hawaii:'Hawaii',amsamoa:'American Samoa',louisiana:'Louisiana',texas:'Texas',southatl:'Georgia & Carolinas',chesapeake:'Chesapeake Bay',newbedford:'Massachusetts',maine:'Maine',longisland:'Long Island, NY',newjersey:'New Jersey',delta:'Mississippi',alabama:'Alabama',rhodeisland:'Rhode Island',northcarolina:'North Carolina',florida:'Florida'};
+    const D = [
+      {id:'shrimp',g:'Crustaceans',name:'Shrimp',blurb:"America's #1 seafood import by value. Almost all of it is farmed in Asia and Latin America.",
+       imp:[['india','#1 supplier, about 38% (2025)'],['ecuador','#2, about 29%'],['indonesia','about 15%'],['vietnam','about 8%'],['thailand','smaller share']],
+       loc:[['louisiana','wild Gulf shrimp'],['texas','wild Gulf shrimp'],['florida','Gulf & Atlantic'],['southatl','wild Atlantic shrimp']],
+       fact:'India and Ecuador together supply more than half of the shrimp the U.S. imports.'},
+      {id:'crab',g:'Crustaceans',name:'Crab',blurb:'Snow crab from Canada, crab meat from Southeast Asia, and king and blue crab caught at home.',
+       imp:[['canada','snow crab'],['indonesia','#1 for crab meat'],['vietnam','swimming crab meat']],
+       loc:[['alaska','king, snow & Tanner crab'],['chesapeake','blue crab'],['louisiana','blue crab'],['oregon','Dungeness crab'],['washington','Dungeness crab']],
+       fact:'Indonesia is now the leading crab supplier to the U.S., mostly pasteurized blue swimming crab meat sold to restaurants.'},
+      {id:'lobster',g:'Crustaceans',name:'Lobster',blurb:'Most lobster on U.S. plates is caught in Maine; the rest comes from Canada.',
+       imp:[['canada','Nova Scotia & New Brunswick']],
+       loc:[['maine','about 90% of U.S. lobster'],['newbedford','Massachusetts']],
+       fact:"Maine's 2024 lobster catch fell to a 15-year low of about 86 million pounds."},
+      {id:'scallops',g:'Mollusks',name:'Scallops',blurb:'New England is a scallop powerhouse, but the U.S. still buys more from Japan and South America.',
+       imp:[['japan','#1 supplier'],['peru','#2 by value in 2024'],['canada',''],['china','bay scallops'],['argentina','']],
+       loc:[['newbedford','sea scallops, #1 U.S. port by value'],['newjersey','Cape May sea scallops'],['longisland','Peconic Bay scallops']],
+       fact:'New Bedford, Massachusetts, is the most valuable fishing port in the country, thanks mostly to sea scallops.'},
+      {id:'oysters',g:'Mollusks',name:'Oysters',blurb:'Mostly grown at home on farms in bays and estuaries, with some imports from Asia and Canada.',
+       imp:[['china',''],['korea',''],['canada','']],
+       loc:[['louisiana','Gulf oysters'],['chesapeake','Maryland & Virginia'],['washington','Puget Sound & Willapa Bay'],['longisland','Long Island oysters'],['maine','']],
+       fact:'Oysters are one of the top U.S. aquaculture crops. They also clean the water as they grow.'},
+      {id:'clams',g:'Mollusks',name:'Clams',blurb:'Mostly American: from chowder clams off New Jersey to Long Island hard clams.',
+       imp:[['canada',''],['china',''],['vietnam','']],
+       loc:[['newjersey','surfclams & ocean quahogs'],['longisland','hard clams'],['washington','geoduck & Manila clams'],['maine','soft-shell clams']],
+       fact:'Clams are one of the top U.S. aquaculture crops, alongside oysters, Atlantic salmon, shrimp and mussels.'},
+      {id:'mussels',g:'Mollusks',name:'Mussels',blurb:'Almost all are farmed on ropes, and most come from Canada.',
+       imp:[['canada','Prince Edward Island'],['newzealand','green-lipped mussels'],['chile','']],
+       loc:[['maine','rope-grown mussels'],['washington','Puget Sound']],
+       fact:'Canada, New Zealand and Chile supply most of the mussels the U.S. imports.'},
+      {id:'squid',g:'Mollusks',name:'Squid',blurb:'Most calamari is imported from Asia, but California and Rhode Island boats catch squid too.',
+       imp:[['china','incl. reprocessed U.S. squid'],['india',''],['thailand','']],
+       loc:[['california','market squid'],['rhodeisland','longfin squid, Point Judith']],
+       fact:'Some squid imported from China was actually caught off California and sent to China to be cleaned.'},
+      {id:'salmon',g:'Finfish',name:'Salmon',blurb:'Most salmon on U.S. plates is farmed abroad, mostly in Chile. Wild salmon comes from Alaska.',
+       imp:[['chile','about half of imports (2024)'],['norway','17%'],['canada','13%'],['faroe','4%'],['uk','3%']],
+       loc:[['alaska','wild sockeye, pink, chum, king & coho'],['washington','wild Pacific salmon'],['oregon','wild Pacific salmon'],['maine','farmed Atlantic salmon']],
+       fact:'Chile alone supplied about half of the salmon the U.S. imported in 2024.'},
+      {id:'tuna',g:'Finfish',name:'Tuna',blurb:'Canned tuna comes mostly from Thailand. Fresh tuna is caught around Hawaii and in the Atlantic.',
+       imp:[['thailand','about half of canned-tuna imports'],['vietnam','about 11% of canned'],['ecuador','about 7.5% of canned'],['indonesia','top supplier of frozen fillets'],['philippines','']],
+       loc:[['hawaii','bigeye & yellowfin'],['amsamoa','tuna canneries'],['maine','Atlantic bluefin'],['northcarolina','Atlantic bluefin & yellowfin']],
+       fact:'Thailand is the world’s biggest canned-tuna exporter, and the U.S. is its #1 customer.'},
+      {id:'pollock',g:'Finfish',name:'Alaska Pollock',blurb:'The fish in your fish sticks, fast-food fish sandwich and imitation crab.',
+       imp:[['china','double-frozen fillets, some made from Russian fish']],
+       loc:[['alaska','Bering Sea, the biggest U.S. fishery by volume']],
+       fact:'Dutch Harbor, Alaska, the top U.S. port by volume, is the heart of the pollock fishery.'},
+      {id:'cod',g:'Finfish',name:'Cod',blurb:'Caught in Alaska and New England, but often filleted abroad.',
+       imp:[['china','reprocessed fillets'],['iceland',''],['norway','']],
+       loc:[['alaska','Pacific cod'],['newbedford','Atlantic cod, now a small catch']],
+       fact:'A cod caught off Alaska and filleted in China has to be labeled “Product of China” when it comes back.'},
+      {id:'halibut',g:'Finfish',name:'Halibut',blurb:'A North Pacific fish managed jointly by the U.S. and Canada.',
+       imp:[['canada','']],
+       loc:[['alaska','most U.S. halibut'],['washington','']],
+       fact:'Pacific halibut stocks are shared with Canada and managed by a joint U.S.–Canada commission.'},
+      {id:'flounder',g:'Finfish',name:'Flounder & Sole',blurb:'Includes fluke from New York and New Jersey waters and sole from Alaska.',
+       imp:[['china','reprocessed fillets']],
+       loc:[['alaska','yellowfin & rock sole'],['newjersey','summer flounder (fluke)'],['longisland','fluke'],['newbedford','New England flounders']],
+       fact:'Some “Product of China” flounder fillets started out as fish caught in Alaska.'},
+      {id:'tilapia',g:'Finfish',name:'Tilapia',blurb:'A farmed, mild white fish, almost entirely imported.',
+       imp:[['china','#1 supplier'],['indonesia',''],['ecuador',''],['honduras',''],['colombia','']],loc:[],
+       fact:'Tilapia is one of the most-eaten fish in America, yet very little of it is raised here.'},
+      {id:'catfish',g:'Finfish',name:'Catfish & Swai',blurb:'U.S. channel catfish comes from Southern farm ponds. Imported "swai" is a different catfish from Vietnam.',
+       imp:[['vietnam','pangasius, sold as swai'],['china','']],
+       loc:[['delta','Mississippi Delta farm ponds'],['alabama','farm ponds']],
+       fact:'Pangasius (swai) is farmed mostly in Vietnam.'}
+    ];
+    
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1 = (n) => Math.round(n * 10) / 10;
+const curve = (a, b, bend) => {
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1];
+  return 'M' + a[0] + ',' + a[1] + ' Q' + r1(mx - dy * bend) + ',' + r1(my + dx * bend) + ' ' + b[0] + ',' + b[1];
+};
+const BURGER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+const CLOSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const LB = {alaska:[62,108,'start'],washington:[154,145,'end'],oregon:[150,165,'end'],california:[160,197,'end'],hawaii:[70,238,'start'],amsamoa:[32,336,'start'],
+  texas:[231,215,'end'],louisiana:[249,202,'middle'],florida:[282,219,'start'],southatl:[285,203,'start'],delta:[243,190,'end'],alabama:[262,190,'start'],
+  maine:[350,160,'start',1],newbedford:[350,174,'start',1],rhodeisland:[350,188,'start',1],longisland:[350,202,'start',1],newjersey:[350,216,'start',1],chesapeake:[350,230,'start',1],northcarolina:[350,244,'start',1]};
+const BASE = (() => { const b = atob('AAAAAAAAAAAAAAAAAAD4/////+D//////////wMAAAAA////AAAAAAAAAAAAAAD8PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAA/4AD4Bw4AAAAAAAAAGAAAAAAwj/8HAAAAAAAAAAAAAIABGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAH8ABD4APfAAAAAAAAACAAAAAAAAD4A8AAAAAAAAAAAAAAHjwBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADz49wj4ABD8AAAAAAAAAAAMAAAAAGAAHgAAAAAAAAAAAAAAAP7HAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4IdHu8MDAPMBAAAAAAAAAEAAAAAAAAzwAwAAAAAAAAAAAAAAADYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPvgv838AnAEAAAAAAAAAAAQAAAAAgIF9AAAAAAAAAAAAAAAAAP8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADxA/D+gA/g8AAAAAAAAAAAQAAAAAAAcNw8AAAAAAAAAAAAAAAA+A0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAgB8/AAAf2AAD/AEAAAAAAAAADAAAAAAAxvwAAAAAAAAAAAAAAAAA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHEEAAPjgATzAHwAAAAAAAADAAQAAAABwBgIAAAAAAAAAAAAAAADAfQAAAAAAAAAAAAAAAAAAAAAAAAAAAABgGOAA+P8OgAccAAAAAAAAAAAfAAAAAAB8AAAAAAAAAAA+AAAAAACE/wEAAAAAAAAAAAAAAAAAAAAAAAAAAADjDw/4////PYADAAAAAAAAADgAAAAAAAABAAAAAAAAgD8DAAAAAHzAfwAAAAAAAAAAAAAAAAAAAAAAAAAAAPz7t4djnvn/AOD/AwAAAAAAAAYAAAAAAAAAAAAAAAAA/z4AAACA/wMAHAAAAOAPAAAAAAAAAAAAAAAAAAAAgI/B/zhm+/gDABjgAQAAAAAAQAAAAAAAAAAAAAAAAAA8fAAAAIC/AQCAAQAAAMcPAAAAAAAAAAAAAAAAAAAAAAx4jGc//nMAAAAYAAAAAAAABAAAAAAAAAAAAAAAAHD4AAAAAD4AAAAYAAAAEMA/AAAAAAAAAAAAAAAAAAAAwH9+4J8DAAwAAAADAAAAAABwAAAAAAAAAAAAAAAAgOEBAAAAPAAAAOABAAAAY/wPAAAAAAAAAAAAAAAAAAAAgP8DvO8D/wAAAGAAAAAAAAAGAAAAAAAAAAAAAAAACAcAAABgAAAAgAcAAADgf3wAAAAAAAAAAAAAAAAAAPB/+AAA4Pn/AwAAAAwAAAAAAPgAAAAAAAAAAAAAAADgHAAAAAAGAAAADgAAAAAIAAAAAAAAAAAAAAAAAAAAAMMfAABM/sFAAAAAgAAAAAAAgA8AAAAAAAAAAAAAAADHAAAAgH8AAADgTwAAAAAOAAAAAAAAAAAAAAAAAAAAYAAD4OE/2Pd/AAAAGAAAAAAAMAAAAAAAAAAAAAAAAHgGAAAA/gcAAADw//AHAPADAAAAAAAAAAAAAAAAAAAAA/iAH8PB7nMMAAAAAwAAAADwAwAAAAAAAAAAAAAAgDMAgABgAAAAAAAY/PMBgD8AAAAAAAAAAAAAAAAAAAAQ4H3/eR4nDv4BAAAwAAAAAAAGAAAAAAAAAAAAAAAAjAEAfgYGAAAAAACAPzAA8AMAAAAAAAAAAAAAAAAAAICBx92ZjxvD4B8AAAAGAAAAAPgAAAAAAAAAAAAAAADADABg7H4AAAAAAAAAAAOA/x8AAAAAAAAAAAAAAAAAAAg8AJxx+DAAHgcAADAAAAAAgA8AAAAAAAAAAAAAAADOAADC/gcAAAAAAAAAMAAI4AcAAAAAMAAAAAAAAAAAwMMDgBHMHwMAwAMAAA8AAAAA5AAAAAAAAAAAAAAAACAMADD+wQAAAAAAAAAA4+8BwAAAAAAADwAAgAcAAAAAcP8BCIEf8wAAfAAA8AEAAADADAAAAAAAAACAAwAAAJ4BwOEdCAAAAAAAAABg/x8APAAAAAD8AAAA7wcAAAAAPB4AcIAhDgAAHAAAPAAAAACcAAAAAAAAAID/AAAAgD8ADLwBAAAAAAAAAAAcAAAA/w8AAMADAAB++B8AAIAD4D8AHhjmAQCABwDgBwAAAOAfAAAAAAAAAAx4AAAA8AfAwAMAAAAAAAAAAAABAADAwAEAAAwAAHgA8P8BgH8D/AOA48H8gwPAAACGAAAAAP8AAAAAAAAAfrwHAAAAAAAMPAAAAAAAAAAAAAAAAAAAGAA8AgAAgAEAAPvB3/7HAQC4Px78/wAYAGAOAAAAAAcAAAAAAAB44PYAAAAA4MfAAQAAAAAAAAAAAAAAAACA/+//AwAADAAAAH4+gM77AI4fx8c4GAADAPwAAAAAHAAAAAAAAMAc5vsBAAAA9h0cAAAAAAAAAAAAAAAAAADw/w3wAwB8AAAAYDwAAPCf/x//+AzDATwAAAwAAABwAAAAAAAAAOY/Dn4AAHjccMMHAAAAAAAAAAAAAAAAAAAA8AB8AMAAAAAABgAAAND/3/CNyTD4wAEAcAAAAPABAAAAAAAA8PshABw+4P8HfDgAAAAAAAAAAAAAAAAAAAAABoAdABwAAABgAAAAAA4fD3uAhMEf8ACAAQAA4AcAAAAAAADALwYOgMfH+yCAgwcAAAAAAAAAAAAAAAAAAAAAABgHAAMAAAAGAAAA4P+hPwN4MCwDHAAIAACAAwAAAAAAAAB2QMAAYOwPAAAAeAAAAAAAAAAAAAAAAAAAAAAAgOEDYAAAAGAAAAAAAAwAEAADwzMAA8AAAAAYAAAAAAAAAOABBAwAzDMAAADAAwAAAAAAAAAAAAAAAAAAAAAAGPwBHgAAAAYAAAAAAAAAAAAYmAHgARgAAMAAAAAAAAAAABvAQHjA+AEAAAA+AAAAAAAAAAAAAAAAAAAAAACAxTH8AwAAYAAAAAAAAAAAAPwACDgYgAAAAAcAjn0AAAAA2AAMjH//BAAAAPABAAAAAAAAAAAAAAAAAAAAAAB4EPY8AAAABgAAAAAAAAAA4AHAgMcAGAAAHwCwfwIAAADADPCBYf4MAAAAAAYAAAAAAAAAAAAAAAAAAAAAAIA/PAMAAABgAAAAAAAAAAAAHuAP2AYAAwA8AIAvYAAAAABsADsYBAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFhHYMAAAAAGAAAAAAAAAADwB34AOwAwAGAAAPgADAAAAGADGMNAbgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgOAH/A8AAGAAAAAAAAAAAIDHMQ/gAAACAAIAAA9gAAAAADOAHAj0BwAAAAAAAAAAAAAAAAAAAAAAAAAAAACAD3gAfwAAAAYAAAAAAAAAAG80/gMIACAAIAAAwMEDAAAAmAPsgMEDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAHgABwAAYAAAAAAAAAAAePcPcIwBAAYAAwAA/g8AAADAHGADGDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgA9+AAAABgAAAAAAAACA8XsAxhsAwAAYAAAAHAAAAADHgBuAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAA4PAAAABgAAAAAAAAAAAe6EHA+wEAGMAAAAAAAAAAABwEjABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAA0AgAEAAAAGAAAAAAAAADAA3v7xDwAAAQwAAAAAAAAAYEBACAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcA/AAAGAAAAGAAAAAAAAAAAAFgPHZ4AAAwwAAAAAAAAAAAAwSGARgAAAAAAAAAAAAAAAAAAAAAAAAAAADgeAB4AACAAAAQAAYAAAAAAAAAGADABg4AAAAGDAAAAAAAAAAwwGAYwAAAAAAAAAAAAAAAAAAAAAAAAAAAAIDPA+ABAAAYAIBzYAAAAAAAAADAAABgwAMAAOBHAAAAAAAAAAADCIYBBgAAAAAAAAAAAAAAAAAAAAAAAAAAAIw/AAcAAOADAJwfDgAAAAAAAAAMAAAGIBAAAPgGAAAAAAAAADDAwDg+AAAAAAAAAAAAAAAAAAAAAAAAAAAAYPDBHwAAAP4B4Jz/IwAAAAAAAEAAAEAAggMAAHgAAAAAAAAAAAIMGH4GAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+bvAAAAwDyA/wB+BwAAAAAAAAQAAAYgPAAAAAAAAAAAAAAAIHiA4D8AAAAAAAAAAAAAAAAAAAAAAAAAwP8xMD8EAAAAAP+xAQDfAAAAAAAAwAEAMABmBgAAAAAAAAAAAAAAwgMOjAMAAAAAAAAAAAAAAAAAAAAAAADA//mDGQAAAAAA8A8DAOAbAAAAAAAAHAAAB8DHAAAAAAAAAAAAwAfgJmDAGQAAAAAAAAAAAAAAAAAAAAAAAAAOgAeMAQAAAAAAwHwAAPgDAAAAAAAAAwBgABgMAAAAAAAAAAAANgA8BwM6AQAAAAAAAAAAAAAAAAAAAAAAADAAAHgMAAAAAAAA/AcAAHgAAAAAAACgAAAMAIABAAAAAAAAAADgDwB4MLgfAAAAAAAAAAAAAAAAAAAAAAAAgAEAgIEBAAAAAADweQAAAAcAAAAAAAB+AIAAABAAAAAAAAAAAADCAOANg48BAAAAAAAAAAAAAAAAAAAAAAAADAAADBAAAAAAAICfAQAA4AEAAAAAAAAcAAgAAAEAAAAAAAAAAGAEAPIU/DEAAAAAAAAAAAAAAAAAAAAAAABgAABAAAEAAAAAAH8AAAAAPAAAAAAAAIAHwAAAMAAAAAAAAAAAAOYAsO/B/w8AAAAAAAAAAAAAAAAAAAAAAAADAAAGHAAAAAAA+AMAAADAAgAAAAAAAOAPBgAADgAAAAAAAAAA8AwA+gcIzAMAAAAAAOABAAAAAAAAAAAAABwAAGDAAAAAAADgBwAAAAA4AAAAAAAAAPg4AADABwAAAAAAAADAnwHgP+7jMAAAAAAA4B8AAAAAAAAAAAAA4AAAAAYMAAAAAAAPAAAAAAADAAAAAAAAAMgBAABgAAAAAAAAAAD+MwD++X8CAwAAAADgD48BAAAAAAAAAAAA3hkAYPAAAAAAAAAAAAAAAH8AAAAAAAAAgBgAAAAMAAAAAAAAALBjBnj/4D9gAAAAAMAf8D8AAAAAAAAAAAAAvwEABAEAAAAAAAAAAAAA8AYAAAAAAAAAGAEAAIABAAAAAAAAAKNn8AMGwAAOAAAAAAwAeAYAAAAAAADgDwAgHgBAGAAAAAAAAAAAAAAAzgAAAAAAAACAEQAAABAAAAAAAAAAMAscG2AADOAAAAAAwAAAwAAAAAAAAADHAwDgAwDsAQAAAAAAAAAAAADAHAAAAAAAAAAwAwAAAAEAAAAAAAAAu4GZAAbgAD4AAAAABgAADAAAgAAAACAwAAA0AMAGAAAAAAAAAAAAAACYAQAAAAAAAAAfAAAAOAAAAAAAAAD4HZgPQAD89wMAAA9wAACAAQAAfAAAAAMGAOADADwAAAAAAAAAAAAAAAAQAAAAAAAAAMABAADwAwAAAAAAAACGg38ADsD4YQAA/PMMAADwBwBgDwAAEGAAAD4AgAMAAAAAAAAAAAAAAIAPAAAAAAAAAAAAAIAfAAAAAAAAAADsfwb4AwwADABg4P8AAAD/AB+GMQCAAQwAsAIACAAAAAAAAAAAAAAAAPgBAAAAAAAAAAAA/u8DAAAAAAAAAODPfcDx4ACAD4ADCAEAAABcvH/wD/gNwAAAawAAAAAAAAAAAAAAAAAAAH8AAAAAYAAAAAC4H/oAAAAAAAAAAISPDwj8BwDAAywAAAAAAAB/4AOA8/8AOACwBgAAAAAAAAAAAAAAAAAAwP//////BwAAAMD/MR8AAAAAAAAAAD/Ag/8/AAAgwAAAAAAAAMADAADwhwIADgD/AAAAAAAAAAAAAAAAAAAA+P//////3wAAAJ6DgQEAAAAAAAAA+AEw+OfHAwADDAAAAAAAAB8AAAAADACAONAJAAAAAAAAAAAAAAAAAAAAHwAAAADgPwAAcBj4HAAAAAAAAACAAwDP8fd/ADjAAQAAAAAAMA8AAADADwD4gx0AAAAAAAAAAAAAAAAAAACgAQAAAAAADgCAj8H/AwAAAAAAAABwAPwfD5MNwAE4AAAAAADgwwEAAAD8AQAzzAEAAAAAAAAAAAAAAAAAAAAKAAAAAACAAwD8+YcfAAAAAAAAAAAMwPw/GPCHHwD+AAAAAAAfGAAAAAAfAIBBPAAAAAAAAAAAAAAAAAAAAGAAAAAAAABwAEAZf4ABAAAAAAAAAIAB7Pn3AP/fAOAYAAAAADCAAQAAADgAABjGAwAAAAAAAAAAAAAAAAAAAAYAAAAAAAAOAJj5DwAAAAAAAAAAABCAh/8P8PkHgOPhAAAAgAEYAAAA4AAA4DAsAAAAAAAAAAAAAAAAAAAAYAAAAAAAAMAA/vA9AAAAAAAAAAAAgAEY/P8Bzn0AGI8/AAAAHwAfAADgAwCAj8EBAAAAAAAAAAAAAAAAAAAABgAAAAAAAAjwx/8AAAAAAAAAAAAAGIDHHjto8A7AOBgOAAAgAIAHAAAPAAAYDLwBAAAAAAAAAAAAAAAAAAAgAAAAAAAAgPEB7wEAAAAAAAAAAMCHAfjZM/8HgAOYg8AfAAAGAGAAADAAAABhQB4AAAAAAAAAAAAAAAAAAAACAAAAAAAAmA84DAAAAAAAAAAAAP4f/Bn77zMA8IMxCPgD8GcAAAwAgAMAAHwDxwEAAAAAAAAAAAAAAAAAADAAAAAAAADAHIABAAAAAAAAAAAAMID/7GP+AwEA/BuOHGDw/wcAgP+ADwAA4B/QDgAAAAAAAAAAAAAAAAAAAAIAAAAAAAD8ABgAAAAAAAAAAAAAHsAHbp4/PPiAecP/A4YbMAAAwP8/AADAD4A9AAAAAAAAAAAAAAAAAAAAIAAAAAAAAMAB8AMAAAAAAAAAAADgA3DgnHP+/z/8f/zj4H7AAQAAAB4AAAB+AHAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAACADwAAAAAAAAAAAAAWwAOPd///A/7+jT8e/A8HAAAAAAAA4DgGAAcAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAA8AAAAAAAAAAAAACABDKDg/v4HAMDDOQAB/x8AAAAAAAAAzzkA0AAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAPAAAAAAAAAAAAAAABtgAA745gwAAHyNAXD4PwAAAAAAAADY3wEADQAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAgAcAAAAAAAAAAAAAsAEG4IBnxgAAgH8YAI7/AQAAAAAAAOCcDQDQAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAeAAAAAAAAAAAAAAAG2AAhD/sDAAAeAcTgLNzAAAAAAAAAGLYAYAHAAAAAAAAAAAAAAAAAAAAgAEAAAAAAACAAwAAAAAAAAAAAADgAQMA+IHOAACAYPAPcD8HAAAAAAAA4I4/AGwAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAYAAAAAAAAAAAAAAAeGPi/D/gYAOUfnMeD/38AAAAAAAAA/HkCeAYAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAAAAOD7/P/jgAd//58BH/AY4Q8AAAAAAAAAHmeAIwAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAAAAAAODwADIAYMC9gzAAAOwAgwMAAAAAAAAwIIYPAgAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAEAAAAAAAAAAAAAAP4DIAMAfMAbCAYAwAMgcAAAAAAAAIABMn4wAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAHAAAAAAAAAAAAAAAMAwAMwCAB7zBYAAABADzDwAAAAAAABjgs/MBAAAAAAAAAAAAAAAAAAAAADwAAAAAAABwAAAAAAAAAAAAAACAgQCwAQAAgDgGAwBAAByfAAAAAAAAAAOO/wMAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAIADAAAAAAAAAAAAAAAOGABxAAAAwDkgAAAGwDEIAAAAAAAAIAD+DwAAAAAAAAAAAAAAAAAAAAAAwA8AAAAAABwAAAAAAAAAAAAAAGCAATB+wAMA/AEOAGAADMYBAAAAAAAABmAfAAAAAAAAAAAAAAAAAAAAAAAA+IMDAAAAYAAAAAAAAAAAAAAAAAMeAHYO5gHgf4ABAARgYBwAAAAAAADAADwAAAAAAAAAAAAAAAAAAAAAAACA/f8AAAAAAwAAAAAAAAAAAAAAEHAAwIEj+PnuHxAAwMAHggEAAAAAAAAMwAEAAAAAAAAAAAAAAAAAAAAAAABQ+xwAAAAwAAAAAAAAAAAAAAAAgQMAHPAH8fyGgwMAGAwwOAAAAAAAAMAAGAAAAAAAAAAAAAAAAAAAAAAAAAA/ABEA4T8DAAAAAAAAAAAAAAAQDgDAADgQwG5g+ADgYIABHgAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAOAH8AP8hzcAAAAAAAAAAAAAAIB5AAAIAAABzAP8HwD8BxhgBwAOAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAbnB4wAYAAAAAAAAAAAAAAOwAAIAAADCAH4A/AYAPwADHAfgBAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAwB8AjAEAbAAAAAAAAAAAAAAAcAYAAAgAAAN4AAAzADiAB+D5/3gAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAA7gGADQDAJAAAAAAAAAAAAACAYwAAgAAAMAAPAGAOAQM8APh8hw8AAAAGAAAAAAAAAAAAAAAAAAAAAAAAAADAPwDYAADIDwAAAAAAAAAAAADsDwAACAAAA7ABAIw/cMAAAP5//AAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAADwBgAPAID9AAAAAAAAAAAAAGD+AwDAAAAwABMAgPODAwgAAP9gDAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAADuAOAAAHAGAAAAAAAAAAAAAPJ3AAAIAAADYAMAOPz/hwEAAD/mAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAZAAQAAHYAAAAAAAAAAAAAMAMfAIADADAAJAAA4/H/GAAA8CcGAADADgAAAAAAAAAAAAAAAAAAAAAAAAAAADwDQAAAAAYAAAAAAAAAAACAO7ADAHAAAAPADgDwfwD4AQAA8+MAAADmAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGcABgCAYwAAAAAAAAAAAADYA+MAAJ4BMACIAADGHoADAAAwHw4YADgPAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAxgAAD/AwAAAAAAAAAAAIA8IBwA8H8AA4AZAMCPA2AAAAD6gPkH+HEAAAAAAAAAAAAAAAAAWAAAAAAAAAAAwAAGAPh/AAAAAAAAAAAAAOwBAgPA4Rzw/78BAPAwAAYAAPAP+OPBAwYAAAAAAAAAAAAAAAAAHwAAAAAAAAAACEAAv8MfAAAAAAAAAAAAwB8g4AAHDAf//xMAAIwBwA4AwG8AP/wHIAAAAAAAAAAAAAAAAADAAwAAAAAAAACAAAwwA/AHAAAAAAAAAAAA/AACGDiAwTEAIAMAwAwA+AAADAbw7wwAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAIgIERAP4fAAAAAAAAAADAAGAAxwAY8AMAYgAA5gAADABwwMHD4gEAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAIABGBgB4PsHAAAAAAAAAAAIAAbgB4AADABgDAA+BgDAAIADGG48GwAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAHAA/xwAzv8HAAAAAAAAAIAAYAAcAAjAAADGAP5wAAAIAAwAYeTzAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABzA+wHg/fcAAAAAAAAAAAgABoABgAAMAMBYMMwBAIAAYAAwwn8GAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfADwAMBAAAAAAAAAAAgABgABgADMAAAB7/wQ8AABgAAwBjhAcAsAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwEP4AAAAAAAAAAAAAAAAfAAEgAHAAAwAsHEIfAAAgAEYALAP6AEAGwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4N//AwAAAAAAAAAAAADADX8ADgAG4AAAMwJAAAAAGOAAAO+AHQDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGOdyAAAAAAAAAAAAAACG/wf/ADAADgBQN4AHAAAAAwMAQA6QAwAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYMYHAAAAAAAAAAAAAGAwAPwAAAMwAAD/Ah4AAAAgMAAA4PAvAPADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/G8AAAAAAAAAAAAAAHwDcIwPegADAHB8PgAAAAACAgAAfv8GAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgYAAAAAAAAAAAAAwG+Ag8n/BzAAgIH/AAAAAGAgAADAH2gA4AcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYwDgAwAAAAAAAAAA/D8Y+MBgAAPAHfABAwAAAAYDAAD8wQYA7gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgBsB/AAAAAAAAAACAz8eADwAOIADcgAc/AAAAwDAAAMAxJwDYHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AP5/PwAAAAAAAAAwYObfAPAAB8AH+H8DAAAACAMAABz/A4D5AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAHMI//AwAAAAAAAAB2/ucMAA94xzcAfxYAAACAOQAAwOENAJwfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPg984A4AAAAAAAAAMDPetwA+PDcPwNgYAEAAACYBwAAHHgA4LgDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP6fDwAGAAAAAAAAAJgNxgeAj8chMAA8GwAAAAD/AADAgwMABz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4P8gAOABAAAAAAAAgP1AfADMHxiAAwCfAAAAAHAPAAA8AAAg+AIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AYeADYAAAAAAAAA8AfGB1B8AAM4AIANAAAAALAAAMAHAACBdwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYOAPcAcAAAAAAAAAZiD8wMcAYAAGAEwAAAAAAA8AAPAAADjoAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABOAB4x8AAAAAAADADcYfDAYADMAAYAYAAAAA4AAABB8AwA48AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAABhgxgMAAAAAAACw/gdjYDD8ARzAMwAAAAAAAADAcwMAxoABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEgJFvZAAAAAAAAAB+HuAHhv/x4EMfAwAAAAAAAABsJgDwDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAmN/GDgAAAAAAAIAAAMzAjgP65z8YAAAAAAAAAIBtAoB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaAEWzsAAAAAAAAAAAAAAj4AABn+MAAAAAAAAAAALBvAG8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAYx/wbAAAAAAAAAAAAgP8NADAEDAYAAAAAAAAAAPYHNGYACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAA/A7/J0BAAAAAAAAAAAA/N8AgEPAOAAAAAAAAAAAwP7gP2bYAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8APeBARAAAAAAAAAAAADAcwwAGAbMAAAAAAAAAAAACAf+4f88AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMA8MAQAgAcAAAAAAAAAAAAMQgCAMMAGAAAAAAAAAACAYSAA888BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYGAwAA8AMAAAAAAAAAAEBgBADsAzwAAAAAAAAAAAAwBgKwP5gfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYPAhAAAA/AAAAAAAAAAAAAR2AMB/wAEAAAAAAAAAAADiYID7g7khAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjvsCAABAOAAAAAAAAAAAwHgDADwcDAAAAAAAAAAAAGAYDJgMAJ8fAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgHj8AAACAfwAAAAAAAAAA+BsAwAFnAAAAAAAAAAAAAIzDi+3g/48PwAMAAAAAAAAAAAAAAAAAAAAAAAAAAABmgAMAAAAAHwAAAAAAAAAAhwEAHGACAAAAAAAAAAAAgDH4zx//fuAHeAAAAAAAAAAAAAAAAAAAAAAAAAAAAOADPAAAAAAAAwAAAAAAAADgHwDAATwAAAAAAAAAAAAAOAPg+GPYB+YABwAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wAQAAAADgAQAAAAAAAAD+AAAMgAEAAAAAAAAAAAAANwCIPwDgYxh8AQAAAAAAAAAAAAAAAAAAAAAAAAAAIAADAAAAAAA4AAAAAAAAAMAfAMAAGAAAAAAAAAAAAADABwC4AwBzBv8zAAAAAAAAAAAAAAAAAAAAAAAAAAAABxgAAAAAAAACAAAAAAAAAPwDAAyAAQAAAAAAAAAAAAD4OwAAADBm4B8PAAAAAAAAAAAAAAAAAAAAAAAAAADAgAEAAAAAACAAAAAAAAAAgDAfgAEwAAAAAAAAAAAAAID3BwAAAEEGDuAHAAAAAAAAAAAAAAAAAAAAAAAAAAAICAAAAAAAAAIAAAAAAAAAGP4BGAABAAAAAAAAAAAAAODPIzAAAG7eAPAAAAAAAAAAAAAAAAAAAAAAAAAAAICBAQAAAAAAIAAAAAAAAACAwRHgBxAAAAAAAAAAAAAAAMD///kA8DcbADwAAAAAAAAAAAAAAAAAAAAAAAAAADAwAQAAAAAAAwAAAAAAAAAYAAHiAQMAAAAAAAAAAAAAAAD7/wcA4GMDgAcAAAAAAAAAAAAAAAAAAAAAAAAAAAMfDwAAAAAYAAAAAAAAAIABMGA4IAAAAAAAAAAAAAAAAAA8DgAAAPwAeAAAAAAAAAAAAAAAAAAAAAAAAAAAIMD/AAAAAMAAAAAAAAAAADAADwIHBwAAAAAAAAAAAAAAAABjAACAgQ8ADgAAAAAAAAAAAAAAAAAAAAAAAAAABvgMAAAAAAQAAAAAAAAAAAPwK/h/AAAAAAAAAAAAAAAAAAAA8AAYAADAAAAAAAAAAAAAAAAAAAAAAAAAAADAAIYBAAAAYAAAAAAAAAAAMADoj38GQAAAAAAAAAAAAAAAAACA/8EDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMQPAAAAAAAwAAAAAAAACAAfDweEAADgAAAAAAAAAAAAAAAAA8HjwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIABBjwAAAAYAAAAAAAAAAAIAA+OBgTwAAAAAAAAAAAAAAAAAMTAQAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABhgAAYAAIABAAAAAAAAAMAAEAD+QAALAAAAAAAAAAAAAAAA8AYM5AAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAMGYAAAABgAAAAAAAAAAAwAAXgPBJgBAAAAAAAAAAAAAACAe2DAHgAAAAYAEAAAAAAAAAAAAAAAAAAAAAAAYGAABgAAgAEAAAAAAAAAQAAQwONg4BwAAAAAAAAAAAAAAAAMBByEAQAAYAAAAQAAAAAAAAAAAAAAAAAAAAAAHAbAAwAAGAAAAAAAAAAABgAB/g6DxwAAAAAAAAAAAAAAAHAAgGMYAAAADgAcAAAAAAAAAAAAAAAAAAAAAAAAZwAwAACAAAAAAAAAAADg//AxTDwIDAAAAAAAAAAAAAAAgAcA4AYBAADAAOAAAAAAAAAAAAAAAAAAAAAAAADAAwAGAAAIAAAAAAAAAADk//+B4MBAAAAAAAAAAAAAAAAAOAAAODAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAB4AGAAAMAAAAAAAAAAAMAA/w8IAwwEAAAAAAAAAAAAAACAAQAAAAMAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAH4AYAAAwAAAAAAAAAAAzAYIAYgGAAAAAAAAAAAAAAAAAMAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANCAPwAAQAAAAAAAAAAAgAEMDMgAGAYAAAAAAAAAAAAAAHgAAAAAHAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAUIAgAABgAAAAAAAAAAGMCAwQaAIAAAAAAAAAAAAAAA+AEAAACAAwDgAAAAAAAAAAAAAAAAAAAAAAAAAAAA0IAgAAAgAAAAAAAAAAAAAwwwzAAMAwAAAAAAAAAAAADQAwAAAAAwAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAA6Q8OAAADAAAAAAAAAAAw4AB/DGAwAAAAAAAAAAAAAAAHAAAAAAAGAIAHAAAAAAAAAAAAAAAAAAAAAAAAAACQ/+ABABgAAAAAAAAAAAAGBvDDAAYBAAAAAAAAAAAAADgAAAAAAOAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5GTAA+AAAAAAAAAAAAGAggGMIQBgAAAAAAAAAAAAAgAEAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJgBBwfgAQAAAAAAAAAAAAYCCMYAjAEAAAAAAAAAAAAAGAAAAAAAgAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgB3AYYADAAAAAAAAAAAAYCDgQA7ACAAAAAAAAAAAAACAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2ABwBBgAAAAAAAAAAAAABOYGPgD8AAAAAAAAAAAAAAAYAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAACADQDmwAAAAAAAAAAAAABA4D/wAAADAAAAAAAAAAAAAIABAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIADAOBAAAAAAAAAAAAAAMPgAPAAAAAAAAAAAAAAAAABgAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAMAP9AAAAAAAAAAAAAAMDgAPAAAAAAAAAAAAAAAAAAgAEAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGgA4AcEAAAAAAAAAAAAADgCAAwAAAAAAAAAAAAAAAAAEAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAGGAAAAAAAAAAAAAAAD8AxwAAAAAAAAAAAAAAAAAAAwAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPADAAAMAAAAAAAAAAAAA8AF4BgAAAAAAAAAAAAAAAAAgAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAMEAAAAAAAAAAAAAAABoA3AAAAAAAAAAAAAAAAAAAGAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0AOCBAQAAAAAAAAAAAABgADgBAAAAAAAAAAAAAAAAAGAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMABAHIMAAAAAAAAAAAAAAAMABgAAAAAAAAAAAAAAAAAAAQAwAEAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAIGwAAAAAAAAAAAAAAMAAwAAAAAAAAAAAAAAAAAAAwADg/wAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAEAgwMAAAAAAAAAAAAAAAwABgAAAAAAAAAAAAAAAAAADIAPHAIAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANAAwOAAAAAAAAAAAAAAAwAA4AAAAAAAAAAAAAAAAAABAAAwAMwAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAwCDAQAAAAAAAAAAAAAACP8AAAAAAAAAAAAAAAAAAAAGfwCgAwAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2APANAAAAAAAAAAAAAACAvwMAAAAAAAAAAAAAAAAAAOC8AwB+AIABAABgAAAAAAAAAAAAAAAAAAAAAAAAACABAH4AAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAPgAAMAHAAgAAAAeAAAAAAAAAAAAAAAAAAAAAAAAABsAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAwAAAAMABAAAAAAAAAAAAAAAAAAAAAAAAsAEADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgABAAAADgAAAAAAAAAAAAAAAAAAAAAAACADQDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAFAAAAAgAcAAAAAAAAAAAAAAAAAAAAAAADYAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMIgHAAAA8AcAAAAAAAAAAAAAAAAAAAAAAIAJAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/jwAAAAAewAAAAAAAAAAAAAAAAAAAAAAANgA+AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAfwAAAAAYAwAAAAAAAAAAAAAAAAAAAAAAgAWAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAIA5AAAAAAAAAAAAAAAAAAAAAAAAWAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALgBAAAAAAAAAAAAAAAAAAAAAACABtgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAfAAAA4A8AAAAAAAAAAAAAAAAAAAAAAABogA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwBAAAAfwAAAAAAAAAAAAAAAAAAAAAAAMAHOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgBgAAACYBwAAAAAAAAAAAAAAAAAAAAAAAHyABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmAEAAIANAAAAAAAAAAAAAAAAAAAAAAAAwAc4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACADQAAAGwAAAAAAAAAAAAAAAAAAAAAAAAAfIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAcAYAAAAAAAAAAAAAAAAAAAAAAADADQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAeQAAAAAAAAAAAAAAAAAAAAAAAADc4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACMAQAAAAAAAAAAAAAAAAAAAAAAAEAEBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAIAAAAAAAAAAAAAAAAAAAAAAAAAEYQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMYAAAAAAAAAAAAAAAAAAAAAAAAAcAYDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AcAAAAAAAAAAAAAAAAAAAAAAAAAbvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADADAwAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABsYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAsMEBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOw4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgYwA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABiBOAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGD+AD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIwPIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwNsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+B0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzwcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='), g = new Uint8Array(500 * 237); for (let i = 0; i < g.length; i++) g[i] = (b.charCodeAt(i >> 3) >> (i & 7)) & 1; return g; })();
+const STATES = [["Alabama",258.8,197.2],["Alaska",83.3,94.9],["Arizona",189.8,192.6],["Arkansas",243.2,190.6],["California",168.1,183.4],["Colorado",206.8,177.5],["Connecticut",298,168.9],["Delaware",290.3,177.6],["District of Columbia",286.1,177.8],["Florida",273,210.9],["Georgia",268.2,197.7],["Hawaii",61.6,231.6],["Idaho",181.6,159.7],["Illinois",252.2,174.1],["Indiana",260.3,174.6],["Iowa",240.3,167.4],["Kansas",226.7,179.2],["Kentucky",263,182.2],["Louisiana",244.7,203],["Maine",307.7,156.3],["Maryland",286.7,177.5],["Massachusetts",300.5,166.6],["Michigan",264.7,162.3],["Minnesota",238,153.1],["Mississippi",250.9,197.4],["Missouri",243.2,179.6],["Montana",195.4,150.4],["Nebraska",222.8,169.2],["Nevada",176,176.5],["New Hampshire",301.2,162],["New Jersey",292.6,173.7],["New Mexico",205.2,192.2],["New York",290.2,164.5],["North Carolina",279.6,188.6],["North Dakota",220.9,149],["Ohio",270,173.3],["Oklahoma",229.2,188.4],["Oregon",165.1,161.1],["Pennsylvania",283.9,171.4],["Rhode Island",301.2,168.7],["South Carolina",275.3,193.7],["South Dakota",221.6,159.4],["Tennessee",260.1,187.6],["Texas",224.1,201.3],["Utah",189.8,176.5],["Vermont",298.1,160.7],["Virginia",281,182.3],["Washington",165.4,149.2],["West Virginia",276,178.7],["Wisconsin",250,158.8],["Wyoming",201.2,164.3]];
+const REGION_STATES = {alaska:['Alaska'],washington:['Washington'],oregon:['Oregon'],california:['California'],hawaii:['Hawaii'],louisiana:['Louisiana'],texas:['Texas'],southatl:['Georgia','South Carolina','North Carolina'],chesapeake:['Maryland','Virginia'],newbedford:['Massachusetts'],maine:['Maine'],longisland:['New York'],newjersey:['New Jersey'],delta:['Mississippi'],alabama:['Alabama'],rhodeisland:['Rhode Island'],northcarolina:['North Carolina'],florida:['Florida']};
+let CALM = false; try { CALM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+let saved = 'New York'; try { saved = localStorage.getItem('fish-state') || 'New York'; } catch (e) {}
+const st = { state: STATES.some((x) => x[0] === saved) ? saved : 'New York', sel: 'shrimp', imp: true, loc: true, menu: true, info: true };
+try { const h = location.hash.slice(1); if (D.some((d) => d.id === h)) st.sel = h; } catch (e) {}
+const $ = (id) => document.getElementById(id);
+
+function render() {
+  const sel = D.find((d) => d.id === st.sel) || D[0];
+  // menu
+  $('groups').innerHTML = ['Crustaceans', 'Mollusks', 'Finfish'].map((g) =>
+    '<div class="grp"><h2>' + g + '</h2>' + D.filter((d) => d.g === g).map((d) =>
+      '<button class="sp" type="button" data-id="' + d.id + '" aria-pressed="' + (d.id === sel.id) + '"><span>' + esc(d.name) + '</span><small>' + d.imp.length + ' in · ' + d.loc.length + ' U.S.</small></button>'
+    ).join('') + '</div>').join('');
+  $('groups').style.cssText = 'display:flex;flex-direction:column;gap:14px';
+  // map
+  const S = STATES.find((x) => x[0] === st.state) || STATES[32], HUB = [S[1], S[2]];
+  let svg = '', labs = '';
+  const FS = 10.5, G = 2, GW = 500, GH = 237;
+  // obstacle grid (2 map units per cell): coastlines + borders, then routes and markers
+  const grid = BASE.slice();
+  const mark = (x, y) => { const cx = Math.floor(x / G), cy = Math.floor(y / G); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = cx + i, Y = cy + j; if (X >= 0 && Y >= 0 && X < GW && Y < GH) grid[Y * GW + X] = 1; } };
+  const qpt = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+  const ctrl = (a, b, bend) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1]; return [mx - dy * bend, my + dx * bend]; };
+  const markCurve = (a, b, bend) => { const c = ctrl(a, b, bend), n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5); for (let i = 0; i <= n; i++) { const p = qpt(a, c, b, i / n); mark(p[0], p[1]); } };
+  const locs = st.loc ? sel.loc.map((x) => x[0]) : [];
+  const imps = st.imp ? sel.imp.map((x) => x[0]) : [];
+  const ibend = (i) => (i % 2 ? -1 : 1) * (0.12 + 0.05 * i);
+  locs.forEach((k) => { const p = P[k]; mark(p[0], p[1]); if (Math.hypot(p[0] - HUB[0], p[1] - HUB[1]) >= 22) markCurve(p, HUB, 0.2); });
+  imps.forEach((k, i) => { mark(P[k][0], P[k][1]); markCurve(P[k], HUB, ibend(i)); });
+  mark(HUB[0], HUB[1]);
+  const box = (x, y, t, an) => { const w = t.length * FS * 0.56 + 2, x0 = an === 'end' ? x - w : an === 'middle' ? x - w / 2 : x; return [x0, y - FS * 0.8, w, FS * 0.95]; };
+  const cost = (r) => {
+    if (r[0] < 2 || r[1] < 2 || r[0] + r[2] > 998 || r[1] + r[3] > 472) return 1e9;
+    let n = 0; const x0 = Math.floor(r[0] / G), x1 = Math.floor((r[0] + r[2]) / G), y0 = Math.floor(r[1] / G), y1 = Math.floor((r[1] + r[3]) / G);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) n += grid[y * GW + x];
+    return n;
+  };
+  const block = (r) => { for (let y = Math.floor(r[1] / G) - 1; y <= Math.floor((r[1] + r[3]) / G) + 1; y++) for (let x = Math.floor(r[0] / G) - 1; x <= Math.floor((r[0] + r[2]) / G) + 1; x++) if (x >= 0 && y >= 0 && x < GW && y < GH) grid[y * GW + x] = 1; };
+  const CANDS = [];
+  for (const d of [5, 9, 14, 20, 27, 35, 45, 56]) for (let a = 0; a < 16; a++) {
+    const ang = a * Math.PI / 8, dx = Math.cos(ang) * d, dy = Math.sin(ang) * d * 0.8;
+    const an = Math.abs(dx) < d * 0.35 ? 'middle' : dx > 0 ? 'start' : 'end';
+    CANDS.push([dx, dy + FS * 0.35, an, d]);
+  }
+  const place = (p, t, first) => {
+    let best = null, bc = Infinity;
+    for (const c of (first ? [first] : []).concat(CANDS)) {
+      const r = box(p[0] + c[0], p[1] + c[1], t, c[2]); const k = cost(r) * 10 + c[3] * 0.05;
+      if (k < bc) { bc = k; best = [p[0] + c[0], p[1] + c[1], c[2], r, c[3] || 0]; }
+      if (cost(r) === 0) { best = [p[0] + c[0], p[1] + c[1], c[2], r, c[3] || 0]; break; }
+    }
+    block(best[3]);
+    if (best[4] > 10) { const r = best[3], ex = Math.max(r[0], Math.min(p[0], r[0] + r[2])), ey = Math.max(r[1], Math.min(p[1], r[1] + r[3])); svg += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + r1(ex) + '" y2="' + r1(ey) + '" stroke="#C8372D" stroke-width="0.5"/>'; }
+    labs += '<text x="' + r1(best[0]) + '" y="' + r1(best[1]) + '" text-anchor="' + best[2] + '" fill="#C8372D" style="font-size:' + FS + 'px">' + esc(t) + '</text>';
+  };
+  locs.forEach((k) => {
+    const p = P[k];
+    if (Math.hypot(p[0] - HUB[0], p[1] - HUB[1]) >= 22) {
+      const id = 'u' + k, len = Math.hypot(p[0] - HUB[0], p[1] - HUB[1]) * 1.25;
+      svg += '<path id="' + id + '" d="' + curve(p, HUB, 0.2) + '" fill="none"/>';
+      svg += '<text fill="#C8372D" style="font:700 9px ui-monospace,Menlo,Consolas,monospace;letter-spacing:2.6px" dominant-baseline="central"><textPath href="#' + id + '">' + '&gt;'.repeat(Math.ceil(len / 8) + 2) + (CALM ? '' : '<animate attributeName="startOffset" from="0" to="8" dur="0.8s" repeatCount="indefinite"/>') + '</textPath></text>';
+    }
+    svg += '<rect x="' + (p[0] - 1.7) + '" y="' + (p[1] - 1.7) + '" width="3.4" height="3.4" fill="#C8372D" transform="rotate(45 ' + p[0] + ' ' + p[1] + ')"/>';
+  });
+  imps.forEach((k, i) => {
+    const p = P[k];
+    svg += '<path d="' + curve(p, HUB, ibend(i)) + '" fill="none" stroke="#C8372D" stroke-width="1.3" stroke-dasharray="6 4" class="flow" marker-end="url(#ar)"/>';
+    svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.2" fill="#F3EFE6" stroke="#C8372D" stroke-width="1.1"/>';
+  });
+  imps.forEach((k) => place(P[k], N[k].toUpperCase()));
+  locs.forEach((k) => { if ((REGION_STATES[k] || []).includes(S[0])) return; const L = LB[k]; place(P[k], N[k].toUpperCase(), L && !L[3] ? [L[0] - P[k][0], L[1] - P[k][1], L[2], 0] : null); });
+  svg += '<circle cx="' + HUB[0] + '" cy="' + HUB[1] + '" r="3.4" fill="#C8372D"/>';
+  place(HUB, S[0].toUpperCase());
+  svg += labs;
+  $('layer').innerHTML = svg;
+  $('routes').setAttribute('aria-label', 'World map for ' + sel.name + ' arriving in ' + (STATES.find((x) => x[0] === st.state) || [''])[0] + ': imported from ' + (sel.imp.map((x) => N[x[0]]).join(', ') || 'almost nowhere') + '; caught or farmed in ' + (sel.loc.map((x) => N[x[0]]).join(', ') || 'almost no U.S. places') + '.');
+  // details
+  $('name').textContent = sel.name;
+  $('dest').textContent = 'Arriving in ' + S[0];
+  const mine = sel.loc.filter((x) => (REGION_STATES[x[0]] || []).includes(S[0]));
+  $('home').hidden = !mine.length;
+  $('home').textContent = mine.length ? '★ Caught or farmed right in ' + S[0] + ': ' + mine.map((x) => x[1] || N[x[0]]).join('; ') : '';
+  if ($('stateIn') !== document.activeElement) $('stateIn').value = S[0];
+  $('blurb').textContent = sel.blurb;
+  $('fact').textContent = sel.fact;
+  const rows = (arr, empty) => arr.length ? arr.map(([k, note]) => '<p class="row"><b>' + esc(N[k]) + '</b><span>' + esc(note) + '</span></p>').join('') : '<p class="row">' + empty + '</p>';
+  $('impList').innerHTML = rows(sel.imp, 'Very little is imported.');
+  $('locList').innerHTML = rows(sel.loc, 'Only a few small U.S. farms; almost all of it is imported.');
+  // toggles
+  $('tImp').setAttribute('aria-pressed', st.imp);
+  $('tLoc').setAttribute('aria-pressed', st.loc);
+  $('menu').hidden = !st.menu;
+  $('burger').innerHTML = st.menu ? CLOSE : BURGER;
+  $('burger').setAttribute('aria-expanded', st.menu);
+  $('burger').setAttribute('aria-label', st.menu ? 'Close seafood menu' : 'Open seafood menu');
+  $('details').hidden = !st.info;
+  $('moreBtn').textContent = st.info ? 'Less ▴' : 'More ▾';
+  $('moreBtn').setAttribute('aria-expanded', st.info);
+}
+
+$('groups').addEventListener('click', (e) => {
+  const b = e.target.closest('.sp'); if (!b) return;
+  st.sel = b.dataset.id;
+  try { history.replaceState(null, '', '#' + st.sel); } catch (err) {}
+  render();
+  const again = document.querySelector('.sp[data-id="' + st.sel + '"]'); if (again) again.focus();
+});
+$('burger').addEventListener('click', () => { st.menu = !st.menu; render(); });
+$('tImp').addEventListener('click', () => { st.imp = !st.imp; render(); });
+$('tLoc').addEventListener('click', () => { st.loc = !st.loc; render(); });
+$('moreBtn').addEventListener('click', () => { st.info = !st.info; render(); });
+$('stateList').innerHTML = STATES.map((x) => '<option value="' + esc(x[0]) + '"></option>').join('');
+const pickState = (final) => {
+  const v = $('stateIn').value.trim().toLowerCase(); if (!v) return;
+  const hit = STATES.find((x) => x[0].toLowerCase() === v) || (final ? STATES.find((x) => x[0].toLowerCase().startsWith(v)) : null);
+  if (!hit) return;
+  st.state = hit[0]; try { localStorage.setItem('fish-state', hit[0]); } catch (e) {}
+  render();
+};
+$('stateIn').addEventListener('input', () => pickState(false));
+$('stateIn').addEventListener('change', () => pickState(true));
+$('stateIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { pickState(true); $('stateIn').blur(); } });
+$('stateIn').addEventListener('blur', () => { $('stateIn').value = st.state; });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (D.some((d) => d.id === h)) { st.sel = h; render(); } });
+render();
+}
+</script>
+</body>
+</html>
