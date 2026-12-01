@@ -53,6 +53,23 @@ nav[hidden]{display:none}
 .info{right:16px;bottom:16px;width:min(400px,calc(100vw - 32px));max-height:min(58vh,560px);overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;z-index:1}
 .info header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .info h2{margin:0;font:800 40px/.9 'Big Shoulders Display',sans-serif;text-transform:uppercase}
+.seasons{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + min(12px, (100vh - 100%) / 2 - 74px));width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;background:var(--paper);border:1.5px solid var(--blue);padding:8px 14px 6px;z-index:1}
+.allyr{all:unset;box-sizing:border-box;cursor:pointer;flex:none;min-height:36px;padding:0 10px;display:grid;place-items:center;border:1.5px solid var(--blue);color:var(--blue);font:600 11px/1 Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.allyr[aria-pressed=true]{background:var(--blue);color:var(--paper)}
+.allyr:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scale{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.ticks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.ticks button{all:unset;cursor:pointer;padding:2px 0;font:600 13px/1.1 Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);opacity:.55}
+.ticks button small{display:block;font:400 10.5px/1.2 'IBM Plex Sans Condensed',sans-serif;letter-spacing:0;text-transform:none}
+.ticks button[aria-pressed=true]{opacity:1;color:var(--red)}
+.ticks button:focus-visible{outline:2px solid var(--blue)}
+#seasonIn{-webkit-appearance:none;appearance:none;width:calc(100% - 25%);margin:4px 12.5% 2px;height:22px;background:transparent;cursor:pointer}
+#seasonIn::-webkit-slider-runnable-track{height:2px;background:repeating-linear-gradient(90deg,var(--blue) 0 2px,transparent 2px 6px);border-bottom:1.5px solid var(--blue)}
+#seasonIn::-moz-range-track{height:2px;background:var(--blue)}
+#seasonIn::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-8px;background:var(--red);border:2px solid var(--paper);outline:1.5px solid var(--red);transform:rotate(45deg)}
+#seasonIn::-moz-range-thumb{width:14px;height:14px;border-radius:0;background:var(--red);border:2px solid var(--paper);outline:1.5px solid var(--red);transform:rotate(45deg)}
+#seasonIn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#seasonIn:disabled{opacity:.35}
 .nm{display:flex;align-items:center;gap:10px}
 .mig{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--blue);color:var(--blue);background:var(--paper)}
 .mig:hover{background:#e3eef8}
@@ -64,7 +81,7 @@ nav[hidden]{display:none}
 .list{display:flex;flex-direction:column;gap:5px;border-top:1.5px solid var(--red);padding-top:8px}
 .list h3{margin:0 0 2px;align-self:flex-start;background:var(--blue);color:var(--paper);padding:4px 8px;font:600 13px/1.2 Oswald,sans-serif;letter-spacing:.07em;text-transform:uppercase}
 .row{display:flex;gap:8px;align-items:baseline;font:400 13.5px/1.35 'IBM Plex Sans Condensed',sans-serif;color:var(--blue);margin:0}
-.row b{font:600 13px/1.3 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--red)}
+.row b{flex:none;font:600 13px/1.3 Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;color:var(--red)}
 .fact{margin:0;padding:8px 10px;border:1.5px dashed var(--red);font:400 13.5px/1.4 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
 .fact span{font:700 14px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
 .src{margin:0;font:400 11px/1.45 'IBM Plex Sans Condensed',sans-serif;color:var(--blue)}
@@ -83,6 +100,13 @@ svg text{font:600 13px Oswald,sans-serif;letter-spacing:.05em}
       <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C8372D"/></marker><pattern id="mz" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#1D63A8" stroke-width="1.1"/></pattern><marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1D63A8"/></marker></defs>
       <g id="layer"></g>
     </svg>
+    <div class="seasons" role="group" aria-label="Season">
+      <button type="button" class="allyr" id="allYear" aria-pressed="false">All year</button>
+      <div class="scale">
+        <div class="ticks" id="seasonTicks"></div>
+        <input type="range" id="seasonIn" min="0" max="3" step="1" value="0" aria-label="Season" aria-valuetext="Spring">
+      </div>
+    </div>
   </div>
 
   <div class="brand">
@@ -118,7 +142,7 @@ svg text{font:600 13px Oswald,sans-serif;letter-spacing:.05em}
     <p class="blurb" id="blurb"></p>
     <p class="home" id="home" hidden></p>
     <div id="details">
-      <div class="list"><h3>Imported from</h3><div id="impList"></div></div>
+      <div class="list"><h3>Imported from</h3><div id="impList"></div><p class="row" id="impNote" style="font-size:12px;opacity:.85" hidden>Imports arrive all year, since most are farmed or frozen.</p></div>
       <div class="list" style="margin-top:10px"><h3>Caught or farmed in the U.S.</h3><div id="locList"></div></div>
       <div class="list" id="migBox" style="margin-top:10px" hidden><h3>Seasonal migration</h3><div id="migList"></div></div>
       <p class="fact" style="margin-top:10px"><span>Did you know? </span><span id="fact" style="font:inherit;color:inherit"></span></p>
@@ -212,9 +236,35 @@ const BASE = (() => { const b = atob('AAAAAAAAAAAAAAAAAAD4/////+D//////////wMAAA
 const STATES = [["Alabama",258.8,197.2],["Alaska",83.3,94.9],["Arizona",189.8,192.6],["Arkansas",243.2,190.6],["California",168.1,183.4],["Colorado",206.8,177.5],["Connecticut",298,168.9],["Delaware",290.3,177.6],["District of Columbia",286.1,177.8],["Florida",273,210.9],["Georgia",268.2,197.7],["Hawaii",61.6,231.6],["Idaho",181.6,159.7],["Illinois",252.2,174.1],["Indiana",260.3,174.6],["Iowa",240.3,167.4],["Kansas",226.7,179.2],["Kentucky",263,182.2],["Louisiana",244.7,203],["Maine",307.7,156.3],["Maryland",286.7,177.5],["Massachusetts",300.5,166.6],["Michigan",264.7,162.3],["Minnesota",238,153.1],["Mississippi",250.9,197.4],["Missouri",243.2,179.6],["Montana",195.4,150.4],["Nebraska",222.8,169.2],["Nevada",176,176.5],["New Hampshire",301.2,162],["New Jersey",292.6,173.7],["New Mexico",205.2,192.2],["New York",290.2,164.5],["North Carolina",279.6,188.6],["North Dakota",220.9,149],["Ohio",270,173.3],["Oklahoma",229.2,188.4],["Oregon",165.1,161.1],["Pennsylvania",283.9,171.4],["Rhode Island",301.2,168.7],["South Carolina",275.3,193.7],["South Dakota",221.6,159.4],["Tennessee",260.1,187.6],["Texas",224.1,201.3],["Utah",189.8,176.5],["Vermont",298.1,160.7],["Virginia",281,182.3],["Washington",165.4,149.2],["West Virginia",276,178.7],["Wisconsin",250,158.8],["Wyoming",201.2,164.3]];
 const REGION_STATES = {alaska:['Alaska'],washington:['Washington'],oregon:['Oregon'],california:['California'],hawaii:['Hawaii'],louisiana:['Louisiana'],texas:['Texas'],southatl:['Georgia','South Carolina','North Carolina'],chesapeake:['Maryland','Virginia'],newbedford:['Massachusetts'],maine:['Maine'],longisland:['New York'],newjersey:['New Jersey'],delta:['Mississippi'],alabama:['Alabama'],rhodeisland:['Rhode Island'],northcarolina:['North Carolina'],florida:['Florida']};
 const MIG = {"shrimp":{"note":"Gulf shrimp grow up in coastal marshes, then head offshore to deeper water to spawn.","zones":[[[242.2,207.3,11.7,5],"MARSHES · SPRING–SUMMER","Young shrimp grow up in coastal marshes and estuaries"],[[245.1,214.8,11.8,5],"OFFSHORE · SPAWNING","Adults move to deeper Gulf water to spawn (fall–spring)"]]},"crab":{"note":"Chesapeake blue crabs: after mating, females travel down the bay to salty water to spawn.","zones":[[[287.3,177.8,7,5],"UPPER BAY · SUMMER","Crabs feed and mate in the upper and middle bay"],[[288.9,183.6,7,5],"BAY MOUTH · FALL–WINTER","Mated females gather in the salty lower bay to spawn"]]},"lobster":{"note":"Maine lobsters move offshore to warmer deep water in fall and back inshore in spring and summer.","zones":[[[309,160.6,7,5],"INSHORE · SPRING–SUMMER","Shallow, warmer coastal water"],[[311.7,167.1,7,5],"OFFSHORE · FALL–WINTER","Deeper water that stays warmer in winter"]]},"squid":{"note":"Longfin squid winter at the warm edge of the continental shelf and come inshore to spawn.","zones":[[[300.3,171.6,7,5],"INSHORE · MAY–NOV","Coastal shelf waters, where they spawn"],[[302.1,179.6,9,5],"SHELF EDGE · WINTER","Deep, warm slope water from Nov–Dec on"]]},"salmon":{"note":"Bristol Bay sockeye spend years in the North Pacific, then return to the river where they hatched to spawn.","zones":[[[55.7,134.7,55.4,19.4],"OPEN OCEAN · 1–3 YEARS","Feeding across the North Pacific"],[[60.4,105.6,10.4,5.3],"HOME RIVERS · SUMMER","Adults return to Bristol Bay rivers to spawn"]]},"tuna":{"note":"Western Atlantic bluefin spawn in the Gulf in spring and feed off New England and Canada in summer and fall.","zones":[[[254.2,217.7,15.3,8.9],"SPAWNING · APR–JUN","Gulf of Mexico (the Gulf of America)"],[[318,163.2,18.1,12.7],"FEEDING · JUL–OCT","Off New England and Atlantic Canada"],[[531.9,180.3,45.8,19.4],"EASTERN STOCK SPAWNS","Mediterranean bluefin; some cross the Atlantic to feed"]]},"pollock":{"note":"Bering Sea pollock gather to spawn in late winter and spring and spread northwest over the shelf to feed in summer.","zones":[[[36.8,120.3,10.4,5.4],"SPAWNING · LATE WINTER–SPRING","Southeastern Bering Sea, near Unimak Island"],[[17.3,102.6,16,10.7],"FEEDING · SUMMER","Spread out over the northwestern shelf"]]},"cod":{"note":"Pacific cod spawn in deep water at the shelf edge in winter and feed in shallower water in summer.","zones":[[[36.8,121.9,9,5],"SPAWNING · WINTER","Deep shelf edge and upper slope"],[[46.5,107.6,10.4,6.5],"FEEDING · SUMMER","Shallower middle shelf (300 ft or less)"]]},"halibut":{"note":"Adult halibut feed in shallow water in summer and move to deep water along the slope to spawn in winter.","zones":[[[97.9,107.7,28.5,5],"FEEDING · SUMMER","Shallow coastal waters, like Glacier Bay and around Kodiak"],[[98.6,119,20.8,5],"SPAWNING · WINTER","Deep water along the continental slope"]]},"flounder":{"note":"Summer flounder (fluke) spend summer in bays and estuaries and winter on the outer continental shelf.","zones":[[[298.3,173.4,7.2,5],"BAYS · SUMMER","Shallow coastal waters and estuaries"],[[298.6,182.3,8.3,5],"OUTER SHELF · WINTER","Offshore, where they spawn in late fall and winter"]]},"scallops":{"none":"Scallops mostly stay put on the seafloor. Only their tiny larvae drift with the currents."},"oysters":{"none":"Oysters stay attached to reefs for life. Only their tiny larvae drift with the tides."},"clams":{"none":"Clams stay buried in the sand or mud. Only their tiny larvae drift with the currents."},"mussels":{"none":"Mussels stay attached to rocks or farm ropes. Only their tiny larvae drift."},"tilapia":{"none":"Tilapia sold in the U.S. is farm-raised, so it has no seasonal migration."},"catfish":{"none":"U.S. catfish is raised in farm ponds, so it has no seasonal migration."}};
+const SEASONS = [['spring', 'Spring', 'Mar–May'], ['summer', 'Summer', 'Jun–Aug'], ['fall', 'Fall', 'Sep–Nov'], ['winter', 'Winter', 'Dec–Feb']];
+// notes: when each U.S. place catches or harvests the seafood (fresh). Anything not listed is caught or farmed all year.
+const LOC_SEASON = {
+  shrimp: { louisiana: ['spring', 'summer', 'fall'] },
+  crab: { chesapeake: ['spring', 'summer', 'fall'], alaska: ['fall', 'winter', 'spring'] },
+  scallops: { longisland: ['fall', 'winter'] },
+  salmon: { alaska: ['summer'], washington: ['summer', 'fall'], oregon: ['summer', 'fall'] },
+  tuna: { maine: ['summer', 'fall'], northcarolina: ['fall', 'winter'] },
+  halibut: { alaska: ['spring', 'summer', 'fall'], washington: ['spring', 'summer', 'fall'] }
+};
+const LOC_SEASON_NOTE = {
+  'shrimp.louisiana': 'spring (May–Jul) and fall (Aug–Dec) seasons', 'shrimp.texas': 'Gulf closed mid-May to mid-July',
+  'crab.chesapeake': 'season Apr 1–Dec 15', 'crab.alaska': 'king crab from mid-Oct, snow crab Jan–spring',
+  'scallops.longisland': 'Peconic Bay season Nov–Mar', 'salmon.alaska': 'Bristol Bay run mid-June to late July',
+  'halibut.alaska': 'season mid-March to early December', 'halibut.washington': 'season mid-March to early December',
+  'tuna.maine': 'bluefin feed here Jul–Oct'
+};
+// migration areas: which seasons each area (in order) is used
+const ZONE_SEASON = {
+  shrimp: [['spring', 'summer'], ['fall', 'winter', 'spring']], crab: [['spring', 'summer'], ['fall', 'winter']],
+  lobster: [['spring', 'summer'], ['fall', 'winter']], squid: [['spring', 'summer', 'fall'], ['winter']],
+  salmon: [['spring', 'summer', 'fall', 'winter'], ['summer']], tuna: [['spring'], ['summer', 'fall'], ['spring', 'summer']],
+  pollock: [['winter', 'spring'], ['summer', 'fall']], cod: [['winter'], ['spring', 'summer', 'fall']],
+  halibut: [['spring', 'summer'], ['fall', 'winter']], flounder: [['spring', 'summer'], ['fall', 'winter']]
+};
+const inSeason = (list) => st.season === 'all' || !list || list.includes(st.season);
 let CALM = false; try { CALM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 let saved = 'New York'; try { saved = localStorage.getItem('fish-state') || 'New York'; } catch (e) {}
-const st = { state: STATES.some((x) => x[0] === saved) ? saved : 'New York', sel: 'shrimp', imp: true, loc: true, mig: false, menu: true, info: true };
+const st = { state: STATES.some((x) => x[0] === saved) ? saved : 'New York', sel: 'shrimp', imp: true, loc: true, mig: false, season: ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date().getMonth()], menu: true, info: true };
 try { const h = location.hash.slice(1); if (D.some((d) => d.id === h)) st.sel = h; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 
@@ -237,7 +287,7 @@ function render() {
   const qpt = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
   const ctrl = (a, b, bend) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1]; return [mx - dy * bend, my + dx * bend]; };
   const markCurve = (a, b, bend) => { const c = ctrl(a, b, bend), n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5); for (let i = 0; i <= n; i++) { const p = qpt(a, c, b, i / n); mark(p[0], p[1]); } };
-  const locs = st.loc ? sel.loc.map((x) => x[0]) : [];
+  const locs = st.loc ? sel.loc.map((x) => x[0]).filter((k) => inSeason((LOC_SEASON[sel.id] || {})[k])) : [];
   const imps = st.imp ? sel.imp.map((x) => x[0]) : [];
   // pick each route's curve so it bends away from coastlines, borders and the routes already drawn
   const RG = new Uint8Array(GW * GH);
@@ -311,7 +361,8 @@ function render() {
   });
   // seasonal migration (blue): shaded general areas where the animal lives in each season
   const MG = st.mig ? MIG[sel.id] : null, migLabs = [];
-  if (MG && MG.zones) MG.zones.forEach(([e, lab]) => {
+  if (MG && MG.zones) MG.zones.forEach(([e, lab], zi) => {
+    if (!inSeason((ZONE_SEASON[sel.id] || [])[zi])) return;
     const [cx, cy, rx, ry] = e;
     svg += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="rgba(59,143,208,.2)"/>';
     svg += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="url(#mz)" opacity=".55"/>';
@@ -329,7 +380,7 @@ function render() {
   $('routes').setAttribute('aria-label', 'World map for ' + sel.name + ' arriving in ' + (STATES.find((x) => x[0] === st.state) || [''])[0] + ': imported from ' + (sel.imp.map((x) => N[x[0]]).join(', ') || 'almost nowhere') + '; caught or farmed in ' + (sel.loc.map((x) => N[x[0]]).join(', ') || 'almost no U.S. places') + '.');
   // details
   $('name').textContent = sel.name;
-  $('dest').textContent = 'Arriving in ' + S[0];
+  $('dest').textContent = 'Arriving in ' + S[0] + ' · ' + (st.season === 'all' ? 'All year' : SEASONS.find((x) => x[0] === st.season)[1] + ' (' + SEASONS.find((x) => x[0] === st.season)[2] + ')');
   const mine = sel.loc.filter((x) => (REGION_STATES[x[0]] || []).includes(S[0]));
   $('home').hidden = !mine.length;
   $('home').textContent = mine.length ? '★ Caught or farmed right in ' + S[0] + ': ' + mine.map((x) => x[1] || N[x[0]]).join('; ') : '';
@@ -340,12 +391,21 @@ function render() {
   const mg = MIG[sel.id];
   $('migBox').hidden = !st.mig;
   $('migList').innerHTML = !mg ? '' : mg.none ? '<p class="row">' + esc(mg.none) + '</p>' :
-    '<p class="row">' + esc(mg.note) + '</p>' + mg.zones.map((l) => '<p class="row"><b style="color:var(--blue)">' + esc(l[2]) + '</b><span>' + esc(l[3]) + '</span></p>').join('') +
+    '<p class="row">' + esc(mg.note) + '</p>' + mg.zones.map((l, zi) => '<p class="row"' + (inSeason((ZONE_SEASON[sel.id] || [])[zi]) ? '' : ' style="opacity:.45"') + '><b style="color:var(--blue)">' + esc(l[2]) + '</b><span>' + esc(l[3]) + '</span></p>').join('') +
     '<p class="row" style="font-size:12px;opacity:.85">Shaded blue areas on the map show roughly where they live each season.</p>';
+  const si = SEASONS.findIndex((x) => x[0] === st.season);
+  $('seasonTicks').innerHTML = SEASONS.map((x, i) => '<button type="button" data-s="' + x[0] + '" aria-pressed="' + (i === si) + '">' + x[1] + '<small>' + x[2] + '</small></button>').join('');
+  $('seasonIn').value = si < 0 ? 0 : si; $('seasonIn').disabled = si < 0;
+  $('seasonIn').setAttribute('aria-valuetext', si < 0 ? 'All year' : SEASONS[si][1]);
+  $('allYear').setAttribute('aria-pressed', si < 0);
   $('migBtn').setAttribute('aria-pressed', st.mig);
   $('migBtn').setAttribute('aria-label', st.mig ? 'Hide seasonal migration' : 'Show seasonal migration');
   $('impList').innerHTML = rows(sel.imp, 'Very little is imported.');
-  $('locList').innerHTML = rows(sel.loc, 'Only a few small U.S. farms; almost all of it is imported.');
+  const ls = LOC_SEASON[sel.id] || {}, onNow = sel.loc.filter((x) => inSeason(ls[x[0]])), offNow = sel.loc.filter((x) => !inSeason(ls[x[0]]));
+  const sname = (SEASONS.find((x) => x[0] === st.season) || [0, 'all year'])[1].toLowerCase();
+  $('locList').innerHTML = (sel.loc.length ? rows(onNow.map((x) => [x[0], x[1] + (LOC_SEASON_NOTE[sel.id + '.' + x[0]] ? ' (' + LOC_SEASON_NOTE[sel.id + '.' + x[0]] + ')' : '')]), 'Not in season in ' + sname + '.') : rows([], 'Only a few small U.S. farms; almost all of it is imported.')) +
+    (offNow.length ? '<p class="row" style="opacity:.7"><b style="color:var(--blue)">Out of season</b><span>' + offNow.map((x) => esc(N[x[0]]) + (LOC_SEASON_NOTE[sel.id + '.' + x[0]] ? ' (' + esc(LOC_SEASON_NOTE[sel.id + '.' + x[0]]) + ')' : '')).join('; ') + '</span></p>' : '');
+  $('impNote').hidden = st.season === 'all' || !sel.imp.length;
   // toggles
   $('tImp').setAttribute('aria-pressed', st.imp);
   $('tLoc').setAttribute('aria-pressed', st.loc);
@@ -368,6 +428,9 @@ $('groups').addEventListener('click', (e) => {
 $('burger').addEventListener('click', () => { st.menu = !st.menu; render(); });
 $('tImp').addEventListener('click', () => { st.imp = !st.imp; render(); });
 $('tLoc').addEventListener('click', () => { st.loc = !st.loc; render(); });
+$('seasonIn').addEventListener('input', () => { st.season = SEASONS[+$('seasonIn').value][0]; render(); });
+$('seasonTicks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; st.season = b.dataset.s; render(); });
+$('allYear').addEventListener('click', () => { st.season = st.season === 'all' ? SEASONS[0][0] : 'all'; if (st.season !== 'all') $('seasonIn').disabled = false; render(); });
 $('migBtn').addEventListener('click', () => { st.mig = !st.mig; if (st.mig) st.info = true; render(); });
 $('moreBtn').addEventListener('click', () => { st.info = !st.info; render(); });
 $('stateList').innerHTML = STATES.map((x) => '<option value="' + esc(x[0]) + '"></option>').join('');
