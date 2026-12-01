@@ -34,7 +34,8 @@ nav[hidden]{display:none}
 .grp{display:flex;flex-direction:column;gap:6px}
 .grp h2{margin:0;font:700 17px/1.1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);border-bottom:3px double var(--blue);padding-bottom:4px}
 .sp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--red);background:var(--paper);color:var(--red);font:600 15px/1.1 Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase}
-.sp small{font:500 11px/1 Oswald,sans-serif;opacity:.8;text-transform:none}
+/* notes: the small count on each menu button ("5 in · 4 U.S." = 5 import countries, 4 U.S. places). Hidden for now; delete display:none to show it again. */
+.sp small{display:none;font:500 11px/1 Oswald,sans-serif;opacity:.8;text-transform:none}
 .sp:hover{background:#f9e3df}
 .sp[aria-pressed=true]{background:var(--red);color:var(--paper)}
 .layers{position:absolute;right:16px;top:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:calc(100vw - 32px);z-index:1}
@@ -214,6 +215,7 @@ function render() {
   // menu
   $('groups').innerHTML = ['Crustaceans', 'Mollusks', 'Finfish'].map((g) =>
     '<div class="grp"><h2>' + g + '</h2>' + D.filter((d) => d.g === g).map((d) =>
+      // notes: <small> holds the hidden count (imports · U.S. places); see the notes comment in the CSS
       '<button class="sp" type="button" data-id="' + d.id + '" aria-pressed="' + (d.id === sel.id) + '"><span>' + esc(d.name) + '</span><small>' + d.imp.length + ' in · ' + d.loc.length + ' U.S.</small></button>'
     ).join('') + '</div>').join('');
   $('groups').style.cssText = 'display:flex;flex-direction:column;gap:14px';
