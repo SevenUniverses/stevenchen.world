@@ -244,14 +244,17 @@ function render() {
     return k + Math.abs(Math.abs(bend) - 0.32) * 8 + (len - chord) * 0.08;
   };
   const BENDS = [0.32, -0.32, 0.4, -0.4, 0.48, -0.48, 0.26, -0.26, 0.56, -0.56];
-  const plan = (a, b) => {
+  const plan = (a, b, force) => {
     let best = 0.26, bc = Infinity;
-    for (const bd of BENDS) { const c = routeCost(a, b, bd); if (c < bc) { bc = c; best = bd; } }
+    if (force !== undefined) best = force;
+    else for (const bd of BENDS) { const c = routeCost(a, b, bd); if (c < bc) { bc = c; best = bd; } }
     const c = ctrl(a, b, best), n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5);
     for (let i = 0; i <= n; i++) { const p = qpt(a, c, b, i / n), x = Math.floor(p[0] / G), y = Math.floor(p[1] / G); for (let j = -1; j <= 1; j++) for (let q = -1; q <= 1; q++) { const X = x + q, Y = y + j; if (X >= 0 && Y >= 0 && X < GW && Y < GH) RG[Y * GW + X] = 1; } }
     return best;
   };
-  const impB = imps.map((k) => plan(P[k], HUB));
+  // Canada arcs over the top: up first, then down into the state
+  const overhand = (a, b) => { const dx = b[0] - a[0], ch = Math.hypot(dx, b[1] - a[1]) || 1, m = Math.min(0.9, 140 / ch); return dx >= 0 ? -m : m; };
+  const impB = imps.map((k) => plan(P[k], HUB, k === 'canada' ? overhand(P[k], HUB) : undefined));
   const locB = {}; locs.forEach((k) => { if (Math.hypot(P[k][0] - HUB[0], P[k][1] - HUB[1]) >= 22) locB[k] = plan(P[k], HUB); });
   locs.forEach((k) => { const p = P[k]; mark(p[0], p[1]); if (Math.hypot(p[0] - HUB[0], p[1] - HUB[1]) >= 22) markCurve(p, HUB, locB[k]); });
   imps.forEach((k, i) => { mark(P[k][0], P[k][1]); markCurve(P[k], HUB, impB[i]); });
