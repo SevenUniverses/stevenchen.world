@@ -75,6 +75,8 @@
     .stage { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding: 24px 0; }
     .stage[hidden] { display: none; }
     .stage.home { justify-content: center; }
+    /* Project pages: title sits close under the nav, preview right below */
+    .stage:not(.home) { padding-top: 0; gap: 12px; }
     /* Center the laptop and fire (not the shadow trailing right) under the nav */
     .stage.home img { width: min(264px, 44vw); height: auto; transform: translateX(14.4%); }
     .credit-row {
@@ -176,9 +178,9 @@
     .stage iframe {
       width: 100%;
       flex: none;
-      height: 90vh;
-      height: 90svh;
-      min-height: 420px;
+      /* --fit is set by script so the whole preview fits on the first screen */
+      height: var(--fit, 80svh);
+      min-height: 320px;
       border: 1.5px solid var(--red);
       background: #c3e7f8;
     }
@@ -388,8 +390,20 @@
         stage.hidden = false;
         loadFrames(stage);
         setOpen(false);
+        fitPreviews();
       });
     });
+
+    // Size each visible preview so it ends just above the bottom of the screen.
+    function fitPreviews() {
+      var gap = parseFloat(getComputedStyle(document.body).paddingBottom) + 12;
+      document.querySelectorAll('.stage:not([hidden]) .part-view:not([hidden]):not(.fake-full) iframe').forEach(function (f) {
+        var top = f.getBoundingClientRect().top + window.scrollY;
+        f.style.setProperty('--fit', Math.max(320, window.innerHeight - top - gap) + 'px');
+      });
+    }
+    window.addEventListener('resize', fitPreviews);
+    if (document.fonts) document.fonts.ready.then(fitPreviews);
 
     // Circled numbers next to a project title switch between its parts.
     document.querySelectorAll('.part').forEach(function (b) {
